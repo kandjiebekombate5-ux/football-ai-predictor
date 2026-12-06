@@ -1,77 +1,75 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Football AI Predictor</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #081426;
-  color: white;
-}
-header {
-  background: #102b4c;
-  padding: 22px;
-  text-align: center;
-}
-h1 { color: #42d392; }
-main { padding: 20px; }
-.card {
-  background: #142a45;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 12px;
-}
-button {
-  background: #13a66b;
-  color: white;
-  border: 0;
-  padding: 13px;
-  border-radius: 8px;
-  width: 100%;
-  font-size: 16px;
-}
-input {
-  width: 95%;
-  padding: 12px;
-  border-radius: 8px;
-  margin: 8px 0;
-}
-#result { color: #42d392; }
+body{font-family:Arial;background:#101827;color:white;padding:20px}
+.box{max-width:450px;margin:auto;background:#1e293b;padding:20px;border-radius:15px}
+input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:8px;border:0}
+button{background:#16a34a;color:white;font-weight:bold}
+.result{background:#334155;padding:12px;border-radius:8px;margin-top:15px}
 </style>
 </head>
 <body>
-<header>
-<h1>⚽ Football AI Predictor</h1>
-<p>Analyse intelligente des matchs</p>
-</header>
-<main>
-<div class="card">
-<h2>Analyse d'un match</h2>
-<input id="home" placeholder="Équipe à domicile">
-<input id="away" placeholder="Équipe extérieure">
+<div class="box">
+<h2>⚽ Football AI Predictor</h2>
+<p>Estimation statistique des matchs</p>
+
+<label>Équipe à domicile</label>
+<input id="home" placeholder="Ex : Real Madrid">
+
+<label>Équipe à l'extérieur</label>
+<input id="away" placeholder="Ex : Barcelona">
+
+<label>Moyenne de buts à domicile</label>
+<input id="hg" type="number" step="0.1" value="1.5">
+
+<label>Moyenne de buts à l'extérieur</label>
+<input id="ag" type="number" step="0.1" value="1.0">
+
 <button onclick="predict()">Analyser le match</button>
+<div id="result" class="result">En attente des données du match.</div>
 </div>
-<div class="card">
-<h2>Résultat de l'analyse</h2>
-<div id="result">En attente d'un match...</div>
-</div>
-</main>
+
 <script>
-function predict() {
- const home = document.getElementById("home").value.trim();
- const away = document.getElementById("away").value.trim();
- if (!home || !away) {
-  alert("Entre les deux équipes.");
+async function predict(){
+ const result=document.getElementById("result");
+ const home=document.getElementById("home").value;
+ const away=document.getElementById("away").value;
+ const hg=document.getElementById("hg").value;
+ const ag=document.getElementById("ag").value;
+
+ if(!home || !away || hg==="" || ag===""){
+  result.innerText="Remplis tous les champs.";
   return;
  }
- document.getElementById("result").innerHTML =
-  "<h3>" + home + " vs " + away + "</h3>" +
-  "Match enregistré pour analyse.<br>" +
-  "Aucune prédiction fiable disponible sans données statistiques.";
+
+ result.innerText="Analyse en cours...";
+
+ try{
+  const response=await fetch("https://TON-SERVICE.onrender.com/predict",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    home_goals:hg,
+    away_goals:ag
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok) throw new Error(data.error || "Erreur serveur");
+
+  result.innerHTML=
+   "<b>"+home+" - "+away+"</b><br>"+
+   "Estimation domicile : "+data.victoire_domicile+"%<br>"+
+   "Estimation extérieur : "+data.victoire_exterieur+"%<br>"+
+   "Total de buts estimé : "+data.total_buts_estimes;
+ }catch(error){
+  result.innerText="Erreur : "+error.message;
+ }
 }
 </script>
 </body>

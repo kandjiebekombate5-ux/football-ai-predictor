@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football AI Predictor</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #081426;
+  color: white;
+}
+header {
+  background: #102b4c;
+  padding: 22px;
+  text-align: center;
+}
+h1 { color: #42d392; }
+main { padding: 20px; }
+.card {
+  background: #142a45;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 12px;
+}
+button {
+  background: #13a66b;
+  color: white;
+  border: 0;
+  padding: 13px;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+}
+input {
+  width: 95%;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+#result { color: #42d392; }
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ Football AI Predictor</h1>
+<p>Analyse intelligente des matchs</p>
+</header>
+<main>
+<div class="card">
+<h2>Analyse d'un match</h2>
+<input id="home" placeholder="Équipe à domicile">
+<input id="away" placeholder="Équipe extérieure">
+<button onclick="predict()">Analyser le match</button>
+</div>
+<div class="card">
+<h2>Résultat de l'analyse</h2>
+<div id="result">En attente d'un match...</div>
+</div>
+</main>
+<script>
+function predict() {
+ const home = document.getElementById("home").value.trim();
+ const away = document.getElementById("away").value.trim();
+ if (!home || !away) {
+  alert("Entre les deux équipes.");
+  return;
+ }
+ document.getElementById("result").innerHTML =
+  "<h3>" + home + " vs " + away + "</h3>" +
+  "Match enregistré pour analyse.<br>" +
+  "Aucune prédiction fiable disponible sans données statistiques.";
+}
+</script>
+</body>
+</html>
